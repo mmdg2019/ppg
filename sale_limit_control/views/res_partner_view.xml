@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- PARTNER FORM VIEW -->
+    <record id="view_partner_form_with_sale_limit_control" model="ir.ui.view">
+        <field name="name">res.partner.form.with.sale.limit.control</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='vat']" position="after">
+                <field name = "check_user" invisible="1"/>
+            </xpath>
+            <xpath expr="//page[@name='internal_notes']" position="before">
+                <page name="sale_limit_control" string="Sale Limit Control">
+                    <notebook>
+                        <page name="sale_limit_qty_ids" string="All Records">
+                            <separator string="Product Quantity Control"/>
+                            <field name="sale_limit_qty_ids" readonly="not check_user">
+                                <list create="0">
+                                    <field name = "partner_id" column_invisible="1"/>                                    
+                                    <field name = "product_id"/>
+                                    <field name = "date"/>
+                                    <field name = "user"/>
+                                    <field name = "expire_date"/>
+                                    <field name = "state"/>                                    
+                                    <field name = "unlock_date" invisible="state != 'unlocked'"/>
+                                    <button class="oe_stat_button" name="unlock_locked_record"
+                                    type="object" string="Unlock" icon="fa-bars" groups="sale_limit_control.group_sale_limit_control"
+                                    invisible="state != 'locked'"/>
+                                </list>
+                            </field>
+                            <separator string="Customer Amount Control"/>
+                            <field name="sale_limit_amount_ids" readonly="not check_user">
+                                <list create="0">
+                                    <field name = "partner_id" column_invisible="1"/>
+                                    <field name = "largest_sale_amt_previous"/>
+                                    <field name = "lock_sale_amt"/>
+                                    <field name = "current_sale_amt"/>
+                                    <field name = "state"/>
+                                    <field name = "date"/>                                    
+                                    <field name = "unlock_date" invisible="state != 'unlocked'"/>
+                                    <field name = "expire_date"/>
+                                    <button class="oe_stat_button" name="unlock_locked_record"
+                                    type="object" string="Unlock" icon="fa-bars" groups="sale_limit_control.group_sale_limit_control"
+                                    invisible="state != 'locked'"/>
+                                </list>                                
+                            </field>
+                        </page>
+                        <page name="sale_limit_qty_locked_ids" string="Locked Record">
+                            <separator string="Quantity Locked Products"/>
+                            <field name="sale_limit_qty_locked_ids" readonly="not check_user">
+                                <list create="0">
+                                    <field name = "partner_id" column_invisible="1"/>
+                                    <field name = "product_id"/>
+                                    <field name = "largest_sale_qty_previous"/>
+                                    <field name = "lock_sale_qty"/>
+                                    <field name = "current_sale_qty"/>                                    
+                                    <field name = "state"/>
+                                    <field name = "date" column_invisible="1"/>
+                                    <field name = "expire_date"/>
+                                    <button class="oe_stat_button" name="unlock_locked_record"
+                                    type="object" string="Unlock" icon="fa-bars" groups="sale_limit_control.group_sale_limit_control"/>
+                                </list>
+                            </field>
+                            <separator string="Locked Customer Amount Control"/>
+                            <field name="sale_limit_amount_locked_ids" readonly="not check_user">
+                                <list create="0">
+                                    <field name = "partner_id" column_invisible="1"/>
+                                    <field name = "state"/>
+                                    <field name = "largest_sale_amt_previous"/>
+                                    <field name = "lock_sale_amt"/>
+                                    <field name = "current_sale_amt"/>
+                                    <field name = "date"/>
+                                    <field name = "expire_date"/>
+                                    <button class="btn_primary" name="unlock_locked_record" 
+                                    type="object" string="Unlock" icon="fa-bars" groups="sale_limit_control.group_sale_limit_control"/>
+                                </list>                                
+                            </field>
+                        </page>
+                        <page name="sale_limit_qty_unlocked_ids" string="Unlocked Record">
+                            <separator string="Quantity Unlocked Products"/>
+                            <field name="sale_limit_qty_unlocked_ids" readonly="not check_user">
+                                <list create="0">
+                                    <field name = "partner_id" column_invisible="1"/>
+                                    <field name = "product_id"/>
+                                    <field name = "unlock_date"/>
+                                    <field name = "user"/>
+                                    <field name = "state"/>
+                                    <field name = "date" column_invisible="1"/> 
+                                    <field name = "expire_date"/>                                   
+                                </list>
+                            </field>
+                            <separator string="Unlocked Customer Amount Control"/>
+                            <field name="sale_limit_amount_unlocked_ids" readonly="not check_user">
+                                <list create="0">
+                                    <field name = "partner_id" column_invisible="1"/>
+                                    <field name = "state"/>
+                                    <field name = "largest_sale_amt_previous"/>
+                                    <field name = "lock_sale_amt"/>
+                                    <field name = "current_sale_amt"/>
+                                    <field name = "user"/>
+                                    <field name = "date" column_invisible="1"/> 
+                                    <field name = "unlock_date"/> 
+                                    <field name = "expire_date"/>                                  
+                                </list>                                
+                            </field>
+                        </page>
+                        <page name="sale_limit_qty_expired_ids" string="Expired Record">
+                            <separator string="Expired Quantity Locked Products"/>
+                            <field name="sale_limit_qty_expired_ids" readonly="not check_user">
+                                <list create="0">
+                                    <field name = "partner_id" column_invisible="1"/>
+                                    <field name = "product_id"/>
+                                    <field name = "date"/>
+                                    <field name = "state"/>
+                                    <field name = "expire_date"/>
+                                </list>
+                            </field>
+                            <separator string="Expired Customer Amount Control"/>
+                            <field name="sale_limit_amount_expired_ids" readonly="not check_user">
+                                <list create="0">
+                                    <field name = "partner_id" column_invisible="1"/>
+                                    <field name = "state"/>
+                                    <field name = "largest_sale_amt_previous"/>
+                                    <field name = "lock_sale_amt"/>
+                                    <field name = "current_sale_amt"/>
+                                    <field name = "date"/>
+                                    <field name = "expire_date"/>
+                                </list>                                
+                            </field>
+                        </page>
+                    </notebook>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

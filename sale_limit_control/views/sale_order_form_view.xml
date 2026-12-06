@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- COMPANY FORM VIEW -->
+    <record id="view_so_form_with_sale_limit_warning" model="ir.ui.view">
+        <field name="name">so.form.with.sale.limit.warning</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">            
+            <xpath expr="//form/sheet/div[hasclass('oe_title')]" position="before">
+                <div class="alert alert-warning" role="alert" invisible="not lock_warn_msg">
+                    <field name="lock_warn_msg" readonly="1"/>
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="not qty_lock_warn_msg">
+                    <field name="qty_lock_warn_msg" readonly="1"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>
