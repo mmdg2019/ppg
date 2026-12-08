@@ -159,7 +159,7 @@ class SaleOrder(models.Model):
                         if not self.env['sale.limit.control.qty'].search([('partner_id', '=', partner_id), ('product_id', '=', product_id), ('state', '=', 'unlocked')]): 
                             block = 1                                       
                             block_msg.add(cmonth_qty[product_id]['product_name'] + '- Qty Lock' + '\n')
-                            block_msg.add(fields.Datetime.from_string(l_qty[product_id]['month']).strftime('%B %Y') + '\t\t' + 'ယခုလ.' + fields.Datetime.from_string(cmonth_qty[product_id]['month']).strftime('%B %Y') + '\n')
+                            block_msg.add(fields.Datetime.from_string(l_qty[product_id]['month']).strftime('%B %Y') + '\t\t' + 'ယခုလ.' + fields.Datetime.from_string(today).strftime('%B %Y') + '\n')
                             block_msg.add(str(l_qty[product_id]['qty']) +' '+ l_qty[product_id]['uom'].name + '\t\t\t' + str(cmonth_qty[product_id]['qty']) + ' ' + cmonth_qty[product_id]['uom'].name) 
                             end_of_month = today + relativedelta(day=31)
                             vals = {
@@ -177,7 +177,7 @@ class SaleOrder(models.Model):
                                 env = api.Environment(cr, self.env.uid, self.env.context)
                                 env['sale.limit.control.qty'].create(vals)  
 
-                    elif cmonth_qty[product_id]['qty'] >= l_qty[product_id]['qty']:
+                    elif cmonth_qty[product_id]['qty'] > l_qty[product_id]['qty']:
                         warning = 1
                         warning_msg.add(cmonth_qty[product_id]['product_name'] + '၏ Total Sale Qty ' + str(cmonth_qty[product_id]['qty']) + ' သည် အခြေခံ Sale Qty ' + str(l_qty[product_id]['qty']) + ' ထက်ကျော်လွန်နေပါသည်။') 
                         warning_msg.add('Qty Lock သည် ' + str(2 * l_qty[product_id]['qty']) + ' မှ စတင်မည်။') 
@@ -270,7 +270,7 @@ class SaleOrder(models.Model):
                             if not self.env['sale.limit.control.qty'].search([('partner_id', '=', partner_id), ('product_id', '=', product_id), ('state', '=', 'unlocked')]): 
                                 block = 1                                       
                                 block_msg.add(cmonth_qty[product_id]['product_name'] + '- Qty Lock' + '\n')
-                                block_msg.add(fields.Datetime.from_string(l_qty[product_id]['month']).strftime('%B %Y') + '\t\t' + 'ယခုလ.' + fields.Datetime.from_string(cmonth_qty[product_id]['month']).strftime('%B %Y') + '\n')
+                                block_msg.add(fields.Datetime.from_string(l_qty[product_id]['month']).strftime('%B %Y') + '\t\t' + 'ယခုလ.' + fields.Datetime.from_string(today).strftime('%B %Y') + '\n')
                                 block_msg.add(str(l_qty[product_id]['qty']) +' '+ l_qty[product_id]['uom'].name + '\t\t\t' + str(cmonth_qty[product_id]['qty']) + ' ' + cmonth_qty[product_id]['uom'].name)  
                                 end_of_month = today + relativedelta(day=31)
                                 vals = {
@@ -288,7 +288,7 @@ class SaleOrder(models.Model):
                                     env = api.Environment(cr, self.env.uid, self.env.context)
                                     env['sale.limit.control.qty'].create(vals)  
     
-                        elif cmonth_qty[product_id]['qty'] >= l_qty[product_id]['qty']:
+                        elif cmonth_qty[product_id]['qty'] > l_qty[product_id]['qty']:
                         
                             warning = 1
                             warning_msg.add(cmonth_qty[product_id]['product_name'] + '၏ Total Sale Qty ' + str(cmonth_qty[product_id]['qty']) + ' သည် အခြေခံ Sale Qty ' + str(l_qty[product_id]['qty']) + ' ထက်ကျော်လွန်နေပါသည်။') 
@@ -383,9 +383,9 @@ class SaleOrder(models.Model):
                                 "%s\t\t\t%s\n\n"
                                 "%s\t\t------>%s\n\n"
                                 "ယခင် အများဆုံးတစ်လစာ၏ ၁.၅ ဆ ကန့်သက်ချက် ရောက်နေပါသည်။"
-                                )% (partner.name, fields.Datetime.from_string(l_month).strftime('%B %Y'), fields.Datetime.from_string(current_month).strftime('%B %Y'), l_amount, c_ttl_amount))
+                                )% (partner.name, fields.Datetime.from_string(l_month).strftime('%B %Y'), fields.Datetime.from_string(today).strftime('%B %Y'), l_amount, c_ttl_amount))
                                 
-                    elif c_ttl_amount > l_amount:   # sale amount reaches/exceeds base amount 
+                    elif c_ttl_amount > l_amount:   # sale amount exceeds base amount 
                                                             
                         warnings = OrderedSet()
                         warnings.add('ယခု SO အပါအဝင် ယခုလ Total ' + str(c_amount) + ' သည် အခြေခံ ' + str(l_amount) + ' ထက် ကျော်လွန်နေပါသည်။')                        
@@ -434,9 +434,13 @@ class SaleOrder(models.Model):
             # get month with largest sales amount for previous 12 months excluding current month from confirmed SO
             l_month, l_currency, l_amount = self.get_month_with_sales_amount(partner.id, company.id, date_to, date_from)
             # get sales amount for current month from confirmed SO
-            c_month, c_currency, c_amount = self.get_month_with_sales_amount(partner.id, company.id, today, current_month)    
-            c_ttl_amount = c_amount + vals.get('x_studio_total', 0.0)   # add total of current SO to current month sales amount
+            c_month, c_currency, c_amount = self.get_month_with_sales_amount(partner.id, company.id, today, current_month)  
             
+            if self.state == 'sale':                    
+                c_ttl_amount = c_amount + vals.get('x_studio_total', 0.0) - self.x_studio_total   # add the difference of total of current SO to current month sales amount
+            elif self.state == 'draft':
+                c_ttl_amount = c_amount + vals.get('x_studio_total', 0.0)                         # add total of current SO to current month sales amount           
+
             if c_ttl_amount >= 1.5 * l_amount and l_amount > 0.0:     # sale amount reaches/exceeds locked amount  
 
                 if not self.env['sale.limit.control.amount'].search([('partner_id', '=', partner.id), ('state', '=', 'unlocked')]):
@@ -462,9 +466,9 @@ class SaleOrder(models.Model):
                         "%s\t\t\t%s\n\n"
                         "%s\t\t------->%s\n\n"
                         "ယခင် အများဆုံးတစ်လစာ၏ ၁.၅ ဆ ကန့်သက်ချက် ရောက်နေပါသည်။"
-                        )% (partner.name, fields.Datetime.from_string(l_month).strftime('%B %Y'), fields.Datetime.from_string(current_month).strftime('%B %Y'), l_amount, c_ttl_amount))
+                        )% (partner.name, fields.Datetime.from_string(l_month).strftime('%B %Y'), fields.Datetime.from_string(today).strftime('%B %Y'), l_amount, c_ttl_amount))
                         
-            elif c_ttl_amount > l_amount and l_amount > 0.0:   # sale amount reaches/exceeds base amount                                        
+            elif c_ttl_amount > l_amount and l_amount > 0.0:   # sale amount exceeds base amount                                        
                 warnings = OrderedSet()
                 warnings.add('ယခု SO အပါအဝင် ယခုလ Total ' + str(c_amount) + ' သည် အခြေခံ ' + str(l_amount) + ' ထက် ကျော်လွန်နေပါသည်။')                        
                 warnings.add('Amount Lock သည် ' + str(1.5 * l_amount) + ' မှ စတင်မည်။')                        
@@ -476,7 +480,7 @@ class SaleOrder(models.Model):
                         vals['qty_lock_warn_msg'] = msg
                     else:
                         vals['qty_lock_warn_msg'] = ''           
-            elif l_amount >= 0.0:
+            elif l_amount > 0.0:
                 if vals.get('order_line'):
                     warning, msg = self.check_product_sale_qty(partner.id, company.id, date_to, date_from,today, current_month, vals.get('order_line'),vals)
                     if warning ==1:
@@ -539,22 +543,22 @@ class SaleOrder(models.Model):
                             "%s\t\t\t%s\n\n"
                             "%s\t\t------->%s\n\n"
                             "ယခင် အများဆုံးတစ်လစာ၏ ၁.၅ ဆ ကန့်သက်ချက် ရောက်နေပါသည်။"
-                            )% (rec.partner_id.name, fields.Datetime.from_string(l_month).strftime('%B %Y'), fields.Datetime.from_string(current_month).strftime('%B %Y'), l_amount, c_ttl_amount))
+                            )% (rec.partner_id.name, fields.Datetime.from_string(l_month).strftime('%B %Y'), fields.Datetime.from_string(today).strftime('%B %Y'), l_amount, c_ttl_amount))
                                 
-                elif c_ttl_amount > l_amount and l_amount > 0.0:   # sale amount reaches/exceeds base amount                                        
+                elif c_ttl_amount > l_amount and l_amount > 0.0:   # sale amount exceeds base amount                                        
                     warnings = OrderedSet()
                     warnings.add('ယခု SO အပါအဝင် ယခုလ Total ' + str(c_amount) + ' သည် အခြေခံ ' + str(l_amount) + ' ထက် ကျော်လွန်နေပါသည်။')                        
                     warnings.add('Amount Lock သည် ' + str(1.5 * l_amount) + ' မှ စတင်မည်။')                        
                     rec['lock_warn_msg'] = '\n'.join(warnings) 
                     
                     if rec.order_line:
-                        warning, msg = self.check_product_sale_qty_confirm(rec.partner_id.id, rec.company.id, date_to, date_from,today, current_month, rec.order_line)                    
+                        warning, msg = self.check_product_sale_qty_confirm(rec.partner_id.id, rec.company_id.id, date_to, date_from,today, current_month, rec.order_line)                    
                         if warning == 1:
                             rec['qty_lock_warn_msg'] = msg
                         else:
                             rec['qty_lock_warn_msg'] = ''    
 
-                elif l_amount >= 0.0:
+                elif l_amount > 0.0:
                     if rec.order_line:
                         warning, msg = self.check_product_sale_qty_confirm(rec.partner_id.id, rec.company_id.id, date_to, date_from,today, current_month, rec.order_line)
                         if warning ==1:
